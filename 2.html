@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Detail Tugas - Nusantara Art</title>
+    <style>
+        /* MENGGUNAKAN STYLE DARI FILE 1 / INDEX */
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+        
+        :root{
+            --coklat:#6b3e2e;
+            --pink:#e6a4b4;
+            --cream:#f6efe9;
+            --shadow:0 4px 15px rgba(0,0,0,0.1);
+            --gradient:linear-gradient(135deg, var(--cream), var(--pink));
+        }
+
+        body{
+            background: var(--gradient);
+            color: var(--coklat);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--coklat);
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Update CSS: Menambahkan 'select' agar desainnya sama dengan input */
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: 0.3s;
+            background-color: #fff; /* Memastikan background putih */
+        }
+
+        /* Update CSS: Menambahkan efek fokus pada select */
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--pink);
+            box-shadow: 0 0 8px rgba(230, 164, 180, 0.3);
+        }
+
+        textarea {
+            height: 80px;
+            resize: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--coklat);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: var(--pink);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Detail Tugas</h1>
+        <form id="taskForm">
+            <div class="form-group">
+                <label>Nama Proyek</label>
+                <input type="text" id="namaProyek" placeholder="Masukkan nama proyek" required>
+            </div>
+
+            <div class="form-group">
+                <label>Nama Tugas</label>
+                <input type="text" id="namaTugas" placeholder="Masukkan nama tugas" required>
+            </div>
+
+            <div class="form-group">
+                <label>Nama Siswa</label>
+                <input type="text" id="nama" placeholder="Nama lengkap Anda" required>
+            </div>
+
+            <div class="form-group">
+                <label>Penanggung Jawab</label>
+                <input type="text" id="penanggungJawab" placeholder="Nama penanggung jawab" required>
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal Mulai</label>
+                <input type="date" id="tanggalMulai" required>
+            </div>
+
+            <div class="form-group">
+                <label>Deadline (Status Pengerjaan)</label>
+                <select id="deadline" required>
+                    <option value="" disabled selected>Pilih status tugas...</option>
+                    <option value="Selesai">Selesai</option>
+                    <option value="Sedang dikerjakan">Sedang dikerjakan</option>
+                    <option value="Belum selesai">Belum selesai</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Upload Foto</label>
+                <input type="file" id="foto" accept="image/*" required>
+            </div>
+
+            <button type="button" onclick="saveTask()">Simpan & Masuk Galeri</button>
+        </form>
+    </div>
+
+    <script>
+        function saveTask() {
+            // Update JS: Menambahkan 'deadline' ke dalam daftar field yang diambil
+            const fields = ['namaProyek', 'namaTugas', 'nama', 'penanggungJawab', 'tanggalMulai', 'deadline'];
+            const data = {};
+            
+            let isValid = true;
+            fields.forEach(field => {
+                const element = document.getElementById(field);
+                data[field] = element.value;
+                
+                // Validasi sederhana
+                if(!data[field]) {
+                    isValid = false;
+                    element.style.borderColor = "red"; // Visual cue jika kosong
+                } else {
+                    element.style.borderColor = "#ddd";
+                }
+            });
+
+            const fotoInput = document.getElementById('foto');
+            
+            // Cek validasi foto
+            if (!fotoInput.files[0]) {
+                isValid = false;
+            }
+
+            if (isValid) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newTask = {
+                        ...data,
+                        foto: e.target.result,
+                        catatan: "" // Tambahan default
+                    };
+
+                    // Ambil list lama dan tambahkan yang baru
+                    const allTasks = JSON.parse(localStorage.getItem('allTasks')) || [];
+                    allTasks.push(newTask);
+                    localStorage.setItem('allTasks', JSON.stringify(allTasks));
+                    
+                    // Pindah ke Galeri (Index)
+                    // Pastikan nama file tujuan benar (Index.html vs index.html)
+                    window.location.href = 'Index.html';
+                };
+                reader.readAsDataURL(fotoInput.files[0]);
+            } else {
+                alert('Harap isi semua data (termasuk Deadline) dan lampirkan foto!');
+            }
+        }
+    </script>
+</body>
+</html>

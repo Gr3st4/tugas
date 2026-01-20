@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Tugas - Nusantara Art</title>
+    <style>
+        /* Menggunakan style dari File 1 / Index */
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+        :root{
+            --coklat:#6b3e2e; --pink:#e6a4b4; --cream:#f6efe9;
+            --shadow:0 4px 15px rgba(0,0,0,0.1);
+            --gradient:linear-gradient(135deg, var(--cream), var(--pink));
+        }
+        body{background:var(--gradient); color:var(--coklat); min-height:100vh; display:flex; justify-content:center; align-items:center; padding:20px}
+        .container {background:white; padding:30px; border-radius:20px; box-shadow:var(--shadow); width:100%; max-width:600px}
+        h1 {text-align:center; color:var(--coklat); margin-bottom:20px; border-bottom:2px solid var(--cream); padding-bottom:10px}
+        .info-grid {display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:20px}
+        .info-item {background:var(--cream); padding:10px 15px; border-radius:10px}
+        .info-item label {display:block; font-size:11px; font-weight:bold; color:#888; text-transform:uppercase}
+        .info-item span {font-size:15px; font-weight:500; color:var(--coklat)}
+        .full-width {grid-column:span 2}
+        .photo-container {width:100%; margin-top:10px; border-radius:15px; overflow:hidden; box-shadow:var(--shadow)}
+        img {width:100%; display:block; object-fit:cover; max-height: 400px}
+        .btn-back {width:100%; margin-top:25px; padding:12px; border:none; border-radius:25px; background:var(--coklat); color:white; cursor:pointer; font-weight:bold; transition:0.3s}
+        .btn-back:hover {background:var(--pink)}
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Detail Tugas</h1>
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Nama Siswa</label>
+                <span id="resNama">-</span>
+            </div>
+            <div class="info-item">
+                <label>Nama Proyek</label>
+                <span id="resProyek">-</span>
+            </div>
+            <div class="info-item">
+                <label>Nama Tugas</label>
+                <span id="resTugas">-</span>
+            </div>
+            <div class="info-item">
+                <label>Tanggal Mulai</label>
+                <span id="resTanggal">-</span>
+            </div>
+            <div class="info-item full-width">
+                <label>Penanggung Jawab</label>
+                <span id="resPJ">-</span>
+            </div>
+        </div>
+
+        <div class="photo-container">
+            <img id="resFoto" src="" alt="Foto Tugas">
+        </div>
+
+        <button class="btn-back" onclick="window.location.href='Index.html'">Kembali ke Galeri</button>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // 1. Ambil seluruh daftar tugas
+            const allTasks = JSON.parse(localStorage.getItem('allTasks')) || [];
+            
+            // 2. Ambil index kartu yang baru saja diklik dari Index.html
+            const index = localStorage.getItem('selectedTaskIndex');
+            
+            if (index !== null && allTasks[index]) {
+                const data = allTasks[index];
+                
+                // 3. Masukkan data ke HTML (Pastikan nama variabel sesuai dengan di file 2)
+                document.getElementById('resNama').textContent = data.nama || "-";
+                document.getElementById('resProyek').textContent = data.namaProyek || "-";
+                document.getElementById('resTugas').textContent = data.namaTugas || "-";
+                document.getElementById('resTanggal').textContent = data.tanggalMulai || "-";
+                document.getElementById('resPJ').textContent = data.penanggungJawab || "-";
+                document.getElementById('resFoto').src = data.foto || "";
+            } else {
+                // Jika data tunggal (bukan array), coba ambil data lama sebagai cadangan
+                document.getElementById('resNama').textContent = localStorage.getItem('nama');
+                document.getElementById('resProyek').textContent = localStorage.getItem('namaProyek');
+                document.getElementById('resTugas').textContent = localStorage.getItem('namaTugas');
+                document.getElementById('resTanggal').textContent = localStorage.getItem('tanggalMulai');
+                document.getElementById('resPJ').textContent = localStorage.getItem('penanggungJawab');
+                document.getElementById('resFoto').src = localStorage.getItem('foto');
+            }
+        };
+    </script>
+</body>
+</html>

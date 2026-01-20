@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri Tugas Siswa</title>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+
+        :root{
+            --coklat:#6b3e2e;
+            --pink:#e6a4b4;
+            --cream:#f6efe9;
+            --dark:#1e1e1e;
+            --merah: #e74c3c;
+            --shadow:0 4px 15px rgba(0,0,0,0.1);
+            --gradient:linear-gradient(135deg, var(--cream), var(--pink));
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body{
+            background:var(--gradient);
+            color:var(--coklat);
+            transition:.4s;
+            overflow-x: hidden;
+        }
+        body.dark{background:var(--dark);color:#eee}
+
+        /* NAVBAR */
+        nav{
+            position:fixed;
+            top:0;width:100%;
+            padding:15px 30px;
+            display:flex;
+            justify-content:space-between;
+            align-items: center;
+            background:rgba(255,255,255,.9);
+            backdrop-filter:blur(10px);
+            box-shadow:var(--shadow);
+            z-index:100;
+            transition:.4s;
+        }
+        nav.scrolled{background:var(--coklat);color:white}
+        nav div { display: flex; align-items: center; }
+        nav a{margin:0 10px;text-decoration:none;color:inherit;font-weight:500; transition: 0.3s;}
+        nav a:hover{color:var(--pink)}
+
+        /* HERO */
+        .hero{
+            height:100vh;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+            text-align:center;
+            background-image:url('https://source.unsplash.com/1600x900/?indonesian-art,batik,bali');
+            background-size:cover;
+            background-position:center;
+            background-attachment: fixed;
+            position:relative;
+        }
+        .hero::before{
+            content:'';
+            position:absolute;
+            top:0;left:0;width:100%;height:100%;
+            background:rgba(0,0,0,0.4);
+        }
+        .hero *{position:relative;z-index:1}
+        .hero h1{
+            font-size:4rem;
+            color:white;
+            animation: slideDown 1.5s ease-out;
+            text-shadow:2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .hero p{
+            font-size:1.2rem;
+            color:#f1f1f1;
+            margin-bottom:20px;
+            animation: fadeIn 2s ease-out;
+        }
+
+        /* BUTTONS */
+        button{
+            padding:12px 25px;
+            border:none;
+            border-radius:25px;
+            background:var(--coklat);
+            color:white;
+            cursor:pointer;
+            font-weight:600;
+            transition:.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        button:hover{
+            background:var(--pink);
+            transform:translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+        }
+        .btn-outline:hover {
+            background: white;
+            color: var(--coklat);
+        }
+
+        /* SECTION */
+        section{padding:100px 30px;max-width:1200px;margin:0 auto}
+        
+        /* SCROLL ANIMATION CLASS */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* STATS - Updated for Single Card */
+        .stats{
+            display: flex; /* Menggunakan flex untuk center */
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .stat{
+            background:white;
+            padding:40px 60px; /* Padding lebih besar untuk 1 kartu */
+            border-radius:20px;
+            box-shadow:var(--shadow);
+            transition:.3s;
+            text-align: center;
+            min-width: 300px;
+        }
+        .stat h1 {
+            font-size: 3rem;
+            color: var(--coklat);
+        }
+        .stat:hover{transform:translateY(-10px) scale(1.02); border-bottom: 5px solid var(--pink);}
+
+        /* GALLERY */
+        .gallery{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+            gap:30px;
+        }
+        .card{
+            background:white;
+            padding:15px;
+            border-radius:15px;
+            transition:.4s;
+            box-shadow:var(--shadow);
+            overflow:hidden;
+            position: relative;
+            animation: fadeInUp 0.6s ease-in-out both;
+        }
+        
+        .card:hover{
+            transform:translateY(-10px);
+            box-shadow:0 15px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card-img-wrapper {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .card img{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .card:hover img {
+            transform: scale(1.1);
+        }
+
+        .card h3{margin-bottom:5px;color:var(--coklat); font-size: 1.2rem;}
+        .card p{color:#666;font-size:0.9rem; line-height: 1.4;}
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+            background: var(--pink);
+            margin-bottom: 10px;
+        }
+
+        /* DELETE BUTTON */
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--merah);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: 0.3s;
+            z-index: 10;
+        }
+        .card:hover .delete-btn {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .delete-btn:hover {
+            background: var(--merah);
+            color: white;
+        }
+
+        /* MODAL */
+        .modal{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,.8);
+            display:none;
+            justify-content:center;
+            align-items:center;
+            z-index:1000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content{
+            background:white;
+            padding:30px;
+            border-radius:20px;
+            max-width:500px;
+            width: 90%;
+            animation: zoom .4s;
+            box-shadow:0 10px 20px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .modal-content img{
+            width:100%;
+            height:250px;
+            object-fit:cover;
+            border-radius:10px;
+            margin-bottom:15px;
+        }
+
+        /* BACK TO TOP */
+        #topBtn{
+            position:fixed;
+            bottom:30px;
+            right:30px;
+            display:none;
+            background:var(--coklat);
+            border-radius:50%;
+            width:50px;
+            height:50px;
+            font-size:1.5rem;
+            transition:.3s;
+            z-index: 90;
+        }
+        #topBtn:hover{background:var(--pink);transform:scale(1.1) rotate(360deg);}
+
+        /* ANIMATIONS KEYFRAMES */
+        @keyframes slideDown {
+            from { transform: translateY(-100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp{
+            from{opacity:0;transform:translateY(40px)}
+            to{opacity:1;transform:translateY(0)}
+        }
+        @keyframes zoom{
+            from{transform:scale(.7);opacity:0}
+            to{transform:scale(1);opacity:1}
+        }
+    </style>
+</head>
+
+<body>
+
+<nav id="nav">
+    <strong style="font-size: 1.2rem;">🇮🇩 Nusantara Art</strong>
+    <div>
+        <a href="#home">Home</a>
+        <a href="#stats">Statistik</a>
+        <a href="#gallery">Galeri Tugas</a> <a href="1.html" style="color: var(--coklat); font-weight: bold; border-bottom: 2px solid var(--coklat);">📝 Input Tugas</a>
+        <button onclick="toggleMode()" style="padding: 8px 15px; margin-left: 10px;">🌙</button>
+    </div>
+</nav>
+
+<section class="hero" id="home">
+    <h1>Galeri Tugas Siswa </h1>
+    <p>Kumpulan Tugas Yang Dimasukkan Siswa</p>
+    <div style="display: flex; gap: 15px; margin-top: 20px;">
+        <button onclick="goGallery()">Eksplor Galeri</button>
+        <button onclick="location.href='1.html'" class="btn-outline">Tambah Tugas Baru</button>
+    </div>
+</section>
+
+<section id="stats" class="reveal">
+    <h2>Statistik Tugas</h2>
+    <p style="text-align: center; margin-bottom: 20px;">Total koleksi tugas siswa saat ini</p>
+    <div class="stats">
+        <div class="stat">
+            <h1 id="countTugas">0</h1>
+            <p>Total Tugas</p>
+        </div>
+    </div>
+</section>
+
+<section id="gallery" class="reveal">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2>Galeri Tugas</h2>
+        <div style="width: 60px; height: 4px; background: var(--pink); margin: 10px auto;"></div>
+    </div>
+
+    <div class="gallery" id="galleryData">
+        </div>
+</section>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <img id="modalImg" src="" alt="">
+        <h3 id="modalTitle"></h3>
+        <p id="modalCategory" style="color: var(--pink); font-weight: bold; margin-bottom: 10px;"></p>
+        <p id="modalDesc"></p><br>
+        <button onclick="closeModal()">Tutup</button>
+    </div>
+</div>
+
+<button id="topBtn" onclick="scrollToTop()">⬆</button>
+
+<script>
+    // 1. DATA DEFAULT DIHAPUS. HANYA MENGGUNAKAN DATA INPUT USER.
+    let taskData = [];
+
+    // 2. FUNGSI LOAD DATA TUGAS
+    function loadTaskData() {
+        // Ambil data dari LocalStorage (Inputan User dari file 1.html)
+        const localTasks = JSON.parse(localStorage.getItem('allTasks')) || [];
+        
+        // Format data localStorage agar sesuai dengan struktur gallery
+        taskData = localTasks.map((task, index) => ({
+            id: `local-${index}`, // ID unik untuk identifikasi saat hapus
+            nama: task.namaProyek,
+            kategori: "Tugas",
+            desc: `<b>Oleh:</b> ${task.nama}<br><b>Tugas:</b> ${task.namaTugas}<br><b>Status:</b> ${task.deadline || 'Belum ditentukan'}<br><b>Tanggal:</b> ${task.tanggalMulai}`,
+            img: task.foto,
+            originalIndex: index // Untuk referensi hapus di localStorage
+        }));
+
+        // Update Statistik (Hanya satu counter sekarang)
+        document.getElementById("countTugas").innerText = taskData.length;
+
+        return taskData;
+    }
+
+    // 3. RENDER GALLERY
+    const gallery = document.getElementById("galleryData");
+
+    function render(list) {
+        gallery.innerHTML = "";
+        
+        if(list.length === 0) {
+            gallery.innerHTML = "<p style='text-align:center; width:100%; grid-column: 1/-1; font-size: 1.1rem; color: #666;'>Belum ada tugas yang diinput.</p>";
+            return;
+        }
+
+        list.forEach((d, index) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            // Animasi delay bertingkat
+            card.style.animationDelay = `${index * 0.1}s`; 
+
+            // Tombol hapus
+            const deleteBtn = `<button class="delete-btn" onclick="deleteItem('${d.id}', event)" title="Hapus Item">🗑️</button>`;
+
+            card.innerHTML = `
+                ${deleteBtn}
+                <div class="card-img-wrapper">
+                    <img src="${d.img}" alt="${d.nama}" loading="lazy">
+                </div>
+                <span class="badge">${d.kategori}</span>
+                <h3>${d.nama}</h3>
+                <p>${truncate(d.desc, 60)}</p>
+            `;
+            
+            // Klik card untuk buka modal (tapi abaikan jika klik tombol hapus)
+            card.addEventListener('click', (e) => {
+                if(!e.target.closest('.delete-btn')) {
+                    openModal(d.nama, d.desc, d.img, d.kategori);
+                }
+            });
+
+            gallery.appendChild(card);
+        });
+    }
+
+    // Helper: Potong teks panjang
+    function truncate(str, n){
+        return (str.length > n) ? str.substr(0, n-1) + '&hellip;' : str;
+    }
+
+    // 4. FITUR HAPUS (DELETE)
+    function deleteItem(id, event) {
+        event.stopPropagation(); // Mencegah modal terbuka
+        
+        if(!confirm("Apakah Anda yakin ingin menghapus tugas ini secara permanen?")) return;
+
+        // Hapus dari LocalStorage
+        let localTasks = JSON.parse(localStorage.getItem('allTasks')) || [];
+        const itemToDelete = taskData.find(item => item.id === id);
+        
+        if (itemToDelete) {
+            localTasks.splice(itemToDelete.originalIndex, 1);
+            localStorage.setItem('allTasks', JSON.stringify(localTasks));
+            alert("Tugas berhasil dihapus.");
+        }
+
+        // Re-load dan Re-render
+        const newData = loadTaskData();
+        render(newData);
+    }
+
+    // 5. FUNGSI FILTER DIHAPUS KARENA TIDAK DIPERLUKAN LAGI
+
+    // 6. MODAL & UTILS
+    function openModal(t, d, i, k) {
+        modal.style.display = "flex";
+        modalImg.src = i;
+        modalTitle.innerText = t;
+        document.getElementById('modalCategory').innerText = k;
+        modalDesc.innerHTML = d; // Menggunakan innerHTML agar <br> terbaca
+    }
+    function closeModal() { modal.style.display = "none" }
+    
+    // Tutup modal jika klik di luar konten
+    window.onclick = function(event) {
+        if (event.target == modal) closeModal();
+    }
+
+    function toggleMode() {
+        document.body.classList.toggle("dark");
+        localStorage.setItem("mode", document.body.classList.contains("dark"));
+    }
+    if (localStorage.getItem("mode") === "true") document.body.classList.add("dark");
+
+    // 7. SCROLL ANIMATION
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Navbar & BackToTop Logic
+    window.addEventListener("scroll", () => {
+        nav.classList.toggle("scrolled", scrollY > 50);
+        topBtn.style.display = scrollY > 300 ? "block" : "none";
+    });
+
+    function scrollToTop() { scrollTo({ top: 0, behavior: "smooth" }) }
+    function goGallery() { document.getElementById("gallery").scrollIntoView({ behavior: "smooth" }); }
+
+    // INITIAL RUN
+    window.onload = function() {
+        const data = loadTaskData();
+        render(data);
+    };
+
+</script>
+
+</body>
+</html>

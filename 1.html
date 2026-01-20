@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Input Identitas - Nusantara Art</title>
+    <style>
+        /* CSS DIAMBIL DARI STYLE INDEX LAMA */
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+        body{
+            background: linear-gradient(135deg, #f6efe9, #e6a4b4);
+            display: flex; justify-content: center; align-items: center; height: 100vh;
+        }
+        .form-container {
+            background: white; padding: 40px; border-radius: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; max-width: 400px;
+            text-align: center;
+        }
+        h1 { color: #6b3e2e; margin-bottom: 20px; }
+        input, textarea {
+            width: 100%; padding: 12px; margin: 10px 0;
+            border: 1px solid #ddd; border-radius: 10px; outline: none;
+        }
+        button {
+            width: 100%; padding: 12px; background: #6b3e2e;
+            color: white; border: none; border-radius: 25px;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+        button:hover { background: #e6a4b4; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Identitas Siswa</h1>
+        <form id="identityForm">
+            <input type="text" id="nama" placeholder="Nama Lengkap" required>
+            <input type="text" id="kelas" placeholder="Kelas" required>
+            <input type="number" id="noAbsen" placeholder="No Absen" required>
+            <button type="button" onclick="saveIdentity()">Simpan & Lanjut</button>
+        </form>
+    </div>
+
+    <script>
+        function saveIdentity() {
+            const nama = document.getElementById('nama').value;
+            const kelas = document.getElementById('kelas').value;
+            const noAbsen = document.getElementById('noAbsen').value;
+            if (nama && kelas && noAbsen) {
+                localStorage.setItem('nama', nama);
+                localStorage.setItem('kelas', kelas);
+                localStorage.setItem('noAbsen', noAbsen);
+                window.location.href = '2.html';
+            } else { alert('Harap isi semua field!'); }
+        }
+    </script>
+</body>
+</html>
